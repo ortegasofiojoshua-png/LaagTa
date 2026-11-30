@@ -232,7 +232,7 @@ const destinationData = {
 
     folder: "mangima-heroes-shrine",
 
-    photos: ["mangima1.png", "mangima2.png", "4.jpg", "5.jpg"],
+    photos: ["4.jpg", "5.jpg", "mangima1.png", "mangima2.png", "mangima3.png"],
   },
 
   "eagle-landmark-guilang-guilang": {
@@ -246,7 +246,7 @@ const destinationData = {
 
     coordinates: [8.3289, 124.9183],
 
-    folder: "eagle-landmark",
+    folder: "eagle-landmark-guilang-guilang",
 
     photos: [
       "eagle-landmark.png",

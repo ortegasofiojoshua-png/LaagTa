@@ -117,7 +117,8 @@ const destinations = [
     category: "historical places",
     description:
       "An elevated viewpoint offering sweeping mountain scenery and cool highland breezes.",
-    image: "images/destinations/eagle-landmark/eagle-landmark.png",
+    image:
+      "images/destinations/eagle-landmark-guilang-guilang/eagle-landmark2.png",
     link: "destinations/nature-&-landmarks/eagle-landmark-guilang-guilang.html",
   },
   {

@@ -132,24 +132,22 @@
           </div>
 
           <div class="map-panel">
-            <!-- LEFT SIDE: MAP -->
-            <div id="map"></div>
+            <div id="map" aria-label="Interactive destination map"></div>
+          </div>
 
-            <!-- RIGHT SIDE: ROUTE INFORMATION -->
-            <div class="map-actions">
-              <p id="locationStatus">Finding destination location...</p>
-
-              <div class="map-buttons">
-                <button id="showMyLocationBtn" type="button">
-                  ◎ Find my location
-                </button>
-
-                <button id="clearRouteBtn" type="button">Clear route</button>
-              </div>
-
-              <!-- ROUTE INFORMATION ONLY -->
-              <div id="routeInformation"></div>
+          <div class="map-actions">
+            <div class="map-buttons">
+              <button id="showMyLocationBtn" type="button">
+                Find My Current Location
+              </button>
+              <button id="clearRouteBtn" type="button">Clear Route</button>
             </div>
+
+            <p id="locationStatus" role="status" aria-live="polite">
+              Finding destination location...
+            </p>
+
+            <div id="routeInformation"></div>
           </div>
 
           <!-- ==================================

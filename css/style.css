@@ -2775,3 +2775,538 @@ body:not(.home-page) footer a {
     gap: 6px;
   }
 }
+
+/* =========================================================
+   LAAGTA INTERACTIVE MAP — FULL WIDTH REFERENCE LAYOUT
+   ========================================================= */
+
+.destination-page .location-section .section-heading {
+  display: block;
+  margin-bottom: 22px;
+}
+
+.destination-page .location-section .section-heading > p {
+  max-width: none;
+  margin-top: 10px;
+}
+
+.destination-page .map-panel {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e3e8ef;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.destination-page #map {
+  display: block;
+  width: 100%;
+  height: 540px;
+  min-height: 540px;
+  margin: 0;
+  border: 0;
+  border-radius: 12px;
+  background: #e8eee5;
+  z-index: 1;
+}
+
+.destination-page .map-actions {
+  display: block;
+  padding: 18px 0 0;
+}
+
+.destination-page .map-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.destination-page .map-buttons button {
+  min-height: 48px;
+  padding: 12px 18px;
+  color: #fff;
+  background: #2458d8;
+  border: 0;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.destination-page .map-buttons button:hover {
+  background: #1743b5;
+}
+
+.destination-page .map-buttons #clearRouteBtn {
+  color: #2458d8;
+  background: #eaf0ff;
+}
+
+.destination-page .map-buttons #clearRouteBtn:hover {
+  background: #dce6ff;
+}
+
+.destination-page #locationStatus {
+  margin: 0;
+  padding: 15px 18px;
+  color: #66748a;
+  background: #f1f5fb;
+  border: 0;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.destination-page #routeInformation {
+  margin-top: 12px;
+  padding: 15px 18px;
+  color: #42536c;
+  background: #fff;
+  border: 1px solid #e8ecf2;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.destination-page #routeInformation:empty {
+  display: none;
+}
+
+/* Keep the Leaflet Street/Satellite selector visible and clickable. */
+.destination-page .leaflet-control-layers {
+  color: #263247;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid #dce2eb;
+  border-radius: 7px;
+  box-shadow: 0 2px 10px rgba(20, 35, 60, 0.14);
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+}
+
+.destination-page .leaflet-control-layers-expanded {
+  padding: 9px 12px;
+}
+
+.destination-page .leaflet-control-layers label {
+  display: block;
+  margin: 5px 0;
+  color: #263247;
+  cursor: pointer;
+}
+
+.destination-page .leaflet-control-layers input {
+  margin-right: 6px;
+  accent-color: #2458d8;
+}
+
+.destination-page .leaflet-control-zoom a {
+  color: #202b3c;
+}
+
+@media (max-width: 760px) {
+  .destination-page #map {
+    height: 390px;
+    min-height: 390px;
+  }
+
+  .destination-page .map-actions {
+    padding-top: 14px;
+  }
+
+  .destination-page .map-buttons {
+    gap: 8px;
+  }
+
+  .destination-page .map-buttons button {
+    min-height: 44px;
+    padding: 10px 13px;
+    font-size: 12px;
+  }
+
+  .destination-page #locationStatus {
+    font-size: 12px;
+  }
+
+  .destination-page .leaflet-control-layers-expanded {
+    padding: 7px 9px;
+  }
+}
+
+/* ==========================================
+   DESTINATION MARKER PHOTO POPUP
+========================================== */
+
+/* Popup container */
+.leaflet-popup-content-wrapper {
+  padding: 0 !important;
+  overflow: hidden;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.18);
+}
+
+.leaflet-popup-content {
+  width: 250px !important;
+  margin: 0 !important;
+}
+
+/* Main popup */
+.map-destination-popup {
+  width: 250px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+/* Destination photo */
+.map-popup-photo-container {
+  width: 100%;
+  height: 142px;
+  overflow: hidden;
+  background: #f1f3f5;
+}
+
+.map-popup-photo-container img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Previous / Next controls */
+.map-popup-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 8px 5px;
+}
+
+.map-popup-controls button {
+  padding: 4px 9px;
+  color: #ffffff;
+  background: #2458d8;
+  border: none;
+  border-radius: 3px;
+  font-size: 9px;
+  cursor: pointer;
+}
+
+.map-popup-controls button:hover {
+  background: #1743b5;
+}
+
+.map-popup-controls button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Photo counter */
+.map-popup-controls span {
+  min-width: 35px;
+  color: #667085;
+  font-size: 10px;
+  text-align: center;
+}
+
+/* Destination name */
+.map-popup-destination-name {
+  padding: 5px 12px 12px;
+  color: #303844;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Popup close button */
+.leaflet-popup-close-button {
+  z-index: 5;
+}
+
+/* LAAGTA LOGO */
+
+.about-mark {
+  width: 90px;
+  height: 76px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.about-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* ==============================
+   ABOUT LAAGTA SECTION
+============================== */
+
+.about-strip {
+  position: relative;
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 28px;
+
+  padding: 42px 44px;
+  margin: 55px 0 28px;
+
+  background: linear-gradient(135deg, #ffffff 0%, #f4f7ff 100%);
+  border: 1px solid #e1e8f5;
+  border-radius: 18px;
+
+  box-shadow: 0 8px 28px rgba(28, 55, 100, 0.06);
+
+  transition:
+    box-shadow 0.3s ease,
+    transform 0.3s ease;
+}
+
+.about-strip:hover {
+  box-shadow: 0 14px 35px rgba(28, 55, 100, 0.1);
+  transform: translateY(-3px);
+}
+
+/* LOGO MARK */
+
+.about-mark {
+  width: 76px;
+  height: 76px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: linear-gradient(145deg, #3265f0, #1748cb);
+  color: #ffffff;
+
+  font-size: 32px;
+  font-weight: 800;
+  border-radius: 20px;
+
+  box-shadow: 0 8px 18px rgba(37, 87, 220, 0.2);
+}
+
+/* CONTENT */
+
+.about-strip > div:nth-child(2) {
+  max-width: 680px;
+}
+
+.about-strip .eyebrow {
+  display: inline-block;
+  margin-bottom: 10px;
+
+  color: #2457dc;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.about-strip h2 {
+  margin: 0 0 12px;
+
+  color: #172b49;
+  font-size: 25px;
+  font-weight: 750;
+  letter-spacing: -0.7px;
+  line-height: 1.3;
+}
+
+.about-strip p {
+  margin: 0;
+
+  color: #687995;
+  font-size: 13px;
+  line-height: 1.9;
+  font-weight: 400;
+}
+
+/* EXPLORE LINK */
+
+.about-strip > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  padding: 13px 18px;
+
+  color: #2457dc;
+  background: #edf2ff;
+  border: 1px solid #dce6ff;
+  border-radius: 10px;
+
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+
+  transition: all 0.25s ease;
+}
+
+.about-strip > a span {
+  color: #f5a623;
+  font-size: 18px;
+  transition: transform 0.25s ease;
+}
+
+.about-strip > a:hover {
+  background: #2457dc;
+  color: #ffffff;
+  border-color: #2457dc;
+  box-shadow: 0 6px 15px rgba(36, 87, 220, 0.18);
+}
+
+.about-strip > a:hover span {
+  color: #ffffff;
+  transform: translateX(4px);
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 900px) {
+  .about-strip {
+    grid-template-columns: 65px minmax(0, 1fr);
+    gap: 20px;
+    padding: 30px;
+  }
+
+  .about-mark {
+    width: 65px;
+    height: 65px;
+    font-size: 27px;
+  }
+
+  .about-strip > a {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 600px) {
+  .about-strip {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 25px 22px;
+    margin: 35px 0 22px;
+    border-radius: 15px;
+  }
+
+  .about-mark {
+    width: 55px;
+    height: 55px;
+    border-radius: 15px;
+    font-size: 25px;
+  }
+
+  .about-strip h2 {
+    font-size: 21px;
+  }
+
+  .about-strip p {
+    font-size: 12px;
+    line-height: 1.8;
+  }
+
+  .about-strip > a {
+    grid-column: 1;
+    width: fit-content;
+    margin-top: 5px;
+  }
+}
+
+/* MAP POPUP SLIDESHOW */
+
+.map-popup-photo-container {
+  width: 100%;
+  height: 160px;
+  overflow: hidden;
+  background: #f1f3f5;
+}
+
+.map-popup-photo-container img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 1;
+  transition: opacity 0.8s ease-in-out;
+}
+
+.map-popup-destination-name {
+  padding: 10px 12px;
+  color: #303844;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* =====================================
+   CURRENT LOCATION MARKER POPUP
+===================================== */
+
+.leaflet-popup.current-location-popup {
+  margin-bottom: 18px;
+}
+
+.leaflet-popup.current-location-popup .leaflet-popup-content-wrapper {
+  width: 230px;
+  min-height: 62px;
+  box-sizing: border-box;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0 !important;
+
+  background: #ffffff;
+  border-radius: 17px;
+
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.13);
+}
+
+.leaflet-popup.current-location-popup .leaflet-popup-content {
+  width: 180px !important;
+  min-width: 180px;
+
+  margin: 0 !important;
+  padding: 12px 0;
+
+  color: #444444;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.leaflet-popup.current-location-popup .leaflet-popup-tip-container {
+  width: 40px;
+  height: 20px;
+}
+
+.leaflet-popup.current-location-popup .leaflet-popup-tip {
+  width: 14px;
+  height: 14px;
+
+  background: #ffffff;
+  box-shadow: none;
+}
+
+.leaflet-popup.current-location-popup .leaflet-popup-close-button {
+  top: 9px !important;
+  right: 10px !important;
+
+  color: #777777 !important;
+  font-size: 19px !important;
+  font-weight: 400 !important;
+}

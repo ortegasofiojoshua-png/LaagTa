@@ -395,6 +395,10 @@ let destinationPromise = null;
 
 let autoSlideTimer = null;
 
+let mapPopupPhotoIndex = 0;
+let mapPopupSlideshowInterval = null;
+let mapPopupFadeTimeout = null;
+
 // ==========================================
 // 3. LOAD DESTINATION PAGE
 // ==========================================
@@ -562,11 +566,13 @@ document.addEventListener("visibilitychange", function () {
 
 // ==========================================
 // 7. INITIALIZE LEAFLET MAP
+// STREET VIEW + SATELLITE VIEW
 // ==========================================
 
 function initializeMap() {
   const status = document.getElementById("locationStatus");
 
+  // CHECK IF LEAFLET IS AVAILABLE
   if (typeof L === "undefined") {
     status.textContent =
       "Map library could not be loaded. Check your internet connection.";
@@ -580,17 +586,10 @@ function initializeMap() {
     zoomControl: true,
   });
 
-  // SATELLITE IMAGERY
-  const satelliteMap = L.tileLayer(
-    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-    {
-      maxZoom: 19,
-      attribution:
-        "Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics, and GIS User Community",
-    },
-  );
+  // ==========================================
+  // 1. STREET VIEW
+  // ==========================================
 
-  // STREET MAP
   const streetMap = L.tileLayer(
     "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
     {
@@ -600,13 +599,33 @@ function initializeMap() {
     },
   );
 
-  // DEFAULT MAP: SATELLITE
+  // ==========================================
+  // 2. SATELLITE VIEW
+  // ==========================================
+
+  const satelliteMap = L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    {
+      maxZoom: 19,
+      attribution:
+        "Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics, and GIS User Community",
+    },
+  );
+
+  // ==========================================
+  // 3. DEFAULT MAP
+  // STREET VIEW
+  // ==========================================
+
   satelliteMap.addTo(map);
 
-  // MAP LAYER SWITCHER
+  // ==========================================
+  // 4. MAP LAYER SWITCHER
+  // ==========================================
+
   const baseMaps = {
+    "Street View": streetMap,
     "Satellite View": satelliteMap,
-    "Street Map": streetMap,
   };
 
   L.control
@@ -616,7 +635,37 @@ function initializeMap() {
     })
     .addTo(map);
 
-  // SCALE INDICATOR
+  // ==========================================
+  // DESTINATION POPUP EVENT
+  // ==========================================
+
+  // ==========================================
+  // DESTINATION POPUP SLIDESHOW EVENTS
+  // ==========================================
+
+  // ==========================================
+  // DESTINATION POPUP SLIDESHOW EVENTS
+  // ==========================================
+
+  map.on("popupopen", function (event) {
+    const popupElement = event.popup.getElement();
+
+    if (popupElement && popupElement.querySelector(".map-destination-popup")) {
+      startMapPopupSlideshow();
+    }
+  });
+
+  // STOP SLIDESHOW WHEN POPUP CLOSES
+  map.on("popupclose", function () {
+    stopMapPopupSlideshow();
+  });
+
+  // DESTINATION POPUP SLIDESHOW EVENTS
+  setupDestinationPopupEvents();
+  // ==========================================
+  // 6. SCALE INDICATOR
+  // ==========================================
+
   L.control
     .scale({
       imperial: false,
@@ -625,7 +674,10 @@ function initializeMap() {
     })
     .addTo(map);
 
-  // MAP CLICK COORDINATES
+  // ==========================================
+  // 7. MAP CLICK COORDINATES
+  // ==========================================
+
   map.on("click", function (event) {
     const lat = event.latlng.lat;
     const lng = event.latlng.lng;
@@ -642,12 +694,406 @@ function initializeMap() {
       .openOn(map);
   });
 
-  // FIX MAP DISPLAY SIZE
+  // ==========================================
+  // 8. FIX MAP DISPLAY SIZE
+  // ==========================================
+
   setTimeout(function () {
     map.invalidateSize();
   }, 300);
 
   status.textContent = "Map loaded successfully.";
+}
+
+// ==========================================
+// DESTINATION MARKER PHOTO POPUP
+// ==========================================
+
+// ==========================================
+// DESTINATION MARKER AUTOMATIC PHOTO SLIDESHOW
+// ==========================================
+
+// IMAGE PATH
+function getMapPopupImagePath(index) {
+  const photos = currentDestination.photos || [];
+
+  if (!photos.length) return "";
+
+  const root = getImageRootPrefix();
+
+  return (
+    root +
+    "images/destinations/" +
+    currentDestination.folder +
+    "/" +
+    photos[index]
+  );
+}
+
+// CREATE DESTINATION POPUP
+function createDestinationPopup() {
+  const photos = currentDestination.photos || [];
+
+  mapPopupPhotoIndex = 0;
+
+  return `
+    <div class="map-destination-popup">
+
+      <div class="map-popup-photo-container">
+        <img
+          id="mapPopupPhoto"
+          src="${getMapPopupImagePath(0)}"
+          alt="${currentDestination.name}"
+        >
+      </div>
+
+      <div class="map-popup-destination-name">
+        ${currentDestination.name}
+      </div>
+
+    </div>
+  `;
+}
+
+// UPDATE SLIDESHOW PHOTO
+function updateMapPopupPhoto() {
+  const photos = currentDestination.photos || [];
+
+  if (!photos.length) return;
+
+  const photo = document.getElementById("mapPopupPhoto");
+  const counter = document.getElementById("mapPopupCounter");
+
+  if (!photo || !counter) return;
+
+  // START FADE OUT
+  photo.style.opacity = "0";
+
+  // CHANGE IMAGE AFTER FADE OUT
+  mapPopupFadeTimeout = setTimeout(function () {
+    photo.src = getMapPopupImagePath(mapPopupPhotoIndex);
+
+    photo.alt = currentDestination.name + " photo " + (mapPopupPhotoIndex + 1);
+
+    counter.textContent = mapPopupPhotoIndex + 1 + " / " + photos.length;
+
+    // FADE IN AFTER IMAGE LOADS
+    photo.onload = function () {
+      photo.style.opacity = "1";
+    };
+
+    // HANDLE BROKEN IMAGE
+    photo.onerror = function () {
+      photo.style.opacity = "1";
+    };
+  }, 350);
+}
+
+// START AUTOMATIC SLIDESHOW
+function startMapPopupSlideshow() {
+  const photos = currentDestination.photos || [];
+
+  const photo = document.getElementById("mapPopupPhoto");
+
+  if (!photo || photos.length <= 1) return;
+
+  // CLEAR PREVIOUS INTERVAL
+  if (mapPopupSlideshowInterval) {
+    clearInterval(mapPopupSlideshowInterval);
+  }
+
+  if (mapPopupFadeTimeout) {
+    clearTimeout(mapPopupFadeTimeout);
+  }
+
+  // RESET PHOTO INDEX
+  mapPopupPhotoIndex = 0;
+
+  // SHOW NEXT PHOTO EVERY 2 SECONDS
+  mapPopupSlideshowInterval = setInterval(function () {
+    mapPopupPhotoIndex++;
+
+    // RETURN TO FIRST PHOTO AFTER LAST PHOTO
+    if (mapPopupPhotoIndex >= photos.length) {
+      mapPopupPhotoIndex = 0;
+    }
+
+    updateMapPopupPhoto();
+  }, 3000);
+}
+
+// STOP SLIDESHOW
+function stopMapPopupSlideshow() {
+  if (mapPopupSlideshowInterval) {
+    clearInterval(mapPopupSlideshowInterval);
+    mapPopupSlideshowInterval = null;
+  }
+
+  if (mapPopupFadeTimeout) {
+    clearTimeout(mapPopupFadeTimeout);
+    mapPopupFadeTimeout = null;
+  }
+}
+
+// CREATE POPUP CONTENT
+function createDestinationPopup() {
+  const photos = currentDestination.photos || [];
+
+  mapPopupPhotoIndex = 0;
+
+  return `
+    <div class="map-destination-popup">
+
+      <div class="map-popup-photo-container">
+
+        <img
+          id="mapPopupPhoto"
+          src="${getMapPopupImagePath(0)}"
+          alt="${currentDestination.name}"
+        >
+
+      </div>
+
+      <div class="map-popup-destination-name">
+        ${currentDestination.name}
+      </div>
+
+    </div>
+  `;
+}
+
+// UPDATE POPUP PHOTO
+function updateMapPopupPhoto() {
+  const photos = currentDestination.photos || [];
+
+  if (!photos.length) return;
+
+  const photo = document.getElementById("mapPopupPhoto");
+  const counter = document.getElementById("mapPopupCounter");
+
+  if (!photo || !counter) return;
+
+  photo.src = getMapPopupImagePath(mapPopupPhotoIndex);
+
+  photo.alt = currentDestination.name + " photo " + (mapPopupPhotoIndex + 1);
+
+  counter.textContent = mapPopupPhotoIndex + 1 + " / " + photos.length;
+}
+
+// NEXT POPUP PHOTO
+function nextMapPopupPhoto(event) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  const photos = currentDestination.photos || [];
+
+  if (photos.length <= 1) return;
+
+  mapPopupPhotoIndex++;
+
+  if (mapPopupPhotoIndex >= photos.length) {
+    mapPopupPhotoIndex = 0;
+  }
+
+  updateMapPopupPhoto();
+}
+
+// PREVIOUS POPUP PHOTO
+function previousMapPopupPhoto(event) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  const photos = currentDestination.photos || [];
+
+  if (photos.length <= 1) return;
+
+  mapPopupPhotoIndex--;
+
+  if (mapPopupPhotoIndex < 0) {
+    mapPopupPhotoIndex = photos.length - 1;
+  }
+
+  updateMapPopupPhoto();
+}
+
+// ATTACH POPUP BUTTON EVENTS
+
+// ==========================================
+// DESTINATION MAP POPUP PHOTO SLIDESHOW
+// ==========================================
+
+// GET POPUP IMAGE PATH
+function getMapPopupImagePath(index) {
+  const photos = currentDestination.photos || [];
+
+  if (!photos.length || !photos[index]) return "";
+
+  const root = getImageRootPrefix();
+
+  return (
+    root +
+    "images/destinations/" +
+    currentDestination.folder +
+    "/" +
+    photos[index]
+  );
+}
+
+// CREATE DESTINATION POPUP
+function createDestinationPopup() {
+  const photos = currentDestination.photos || [];
+
+  mapPopupPhotoIndex = 0;
+
+  return `
+    <div class="map-destination-popup">
+
+      <div class="map-popup-photo-container">
+
+        ${
+          photos.length
+            ? `
+              <img
+                id="mapPopupPhoto"
+                src="${getMapPopupImagePath(0)}"
+                alt="${currentDestination.name}"
+              >
+            `
+            : ""
+        }
+
+      </div>
+
+      <div
+        class="map-popup-counter"
+        id="mapPopupCounter"
+      >
+        
+      </div>
+
+      <div class="map-popup-destination-name">
+        ${currentDestination.name}
+      </div>
+
+    </div>
+  `;
+}
+
+// CHANGE POPUP PHOTO WITH FADE
+function updateMapPopupPhoto() {
+  const photos = currentDestination.photos || [];
+
+  if (photos.length <= 1) return;
+
+  const photo = document.getElementById("mapPopupPhoto");
+  const counter = document.getElementById("mapPopupCounter");
+
+  if (!photo || !counter) return;
+
+  const nextIndex = (mapPopupPhotoIndex + 1) % photos.length;
+  const nextImagePath = getMapPopupImagePath(nextIndex);
+
+  // PRELOAD NEXT IMAGE
+  const preloader = new Image();
+
+  preloader.onload = function () {
+    // Make sure popup is still open
+    if (!photo.isConnected) return;
+
+    // FADE OUT
+    photo.style.opacity = "0";
+
+    if (mapPopupFadeTimeout) {
+      clearTimeout(mapPopupFadeTimeout);
+    }
+
+    mapPopupFadeTimeout = setTimeout(function () {
+      if (!photo.isConnected) return;
+
+      // CHANGE IMAGE
+      mapPopupPhotoIndex = nextIndex;
+
+      photo.src = nextImagePath;
+
+      photo.alt =
+        currentDestination.name + " photo " + (mapPopupPhotoIndex + 1);
+
+      // UPDATE PHOTO COUNTER
+      counter.textContent = mapPopupPhotoIndex + 1 + " / " + photos.length;
+
+      // FADE IN
+      requestAnimationFrame(function () {
+        photo.style.opacity = "1";
+      });
+    }, 350);
+  };
+
+  preloader.onerror = function () {
+    console.error("Unable to load popup image:", nextImagePath);
+  };
+
+  preloader.src = nextImagePath;
+}
+
+// START POPUP SLIDESHOW
+function startMapPopupSlideshow() {
+  const photos = currentDestination.photos || [];
+
+  const photo = document.getElementById("mapPopupPhoto");
+
+  // STOP OLD SLIDESHOW FIRST
+  stopMapPopupSlideshow();
+
+  if (!photo || photos.length <= 1) return;
+
+  // START FROM FIRST PHOTO
+  mapPopupPhotoIndex = 0;
+
+  photo.src = getMapPopupImagePath(0);
+  photo.style.opacity = "1";
+
+  const counter = document.getElementById("mapPopupCounter");
+
+  if (counter) {
+    counter.textContent = "1 / " + photos.length;
+  }
+
+  // CHANGE PHOTO EVERY 3 SECONDS
+  mapPopupSlideshowInterval = setInterval(function () {
+    updateMapPopupPhoto();
+  }, 3000);
+}
+
+// STOP POPUP SLIDESHOW
+function stopMapPopupSlideshow() {
+  if (mapPopupSlideshowInterval !== null) {
+    clearInterval(mapPopupSlideshowInterval);
+    mapPopupSlideshowInterval = null;
+  }
+
+  if (mapPopupFadeTimeout !== null) {
+    clearTimeout(mapPopupFadeTimeout);
+    mapPopupFadeTimeout = null;
+  }
+}
+
+// HANDLE POPUP OPEN AND CLOSE
+function setupDestinationPopupEvents() {
+  map.on("popupopen", function (event) {
+    const popupElement = event.popup.getElement();
+
+    if (popupElement && popupElement.querySelector(".map-destination-popup")) {
+      startMapPopupSlideshow();
+    }
+  });
+
+  map.on("popupclose", function () {
+    stopMapPopupSlideshow();
+  });
 }
 
 // ==========================================
@@ -663,12 +1109,10 @@ async function locateDestination() {
     let coordinates;
 
     // USE FIXED COORDINATES IF AVAILABLE
-
     if (currentDestination.coordinates) {
       coordinates = currentDestination.coordinates;
     } else {
       // USE NOMINATIM FOR OTHER DESTINATIONS
-
       const url =
         "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" +
         encodeURIComponent(currentDestination.search);
@@ -697,15 +1141,31 @@ async function locateDestination() {
 
     destinationCoordinates = [lat, lng];
 
+    // CENTER MAP ON DESTINATION
     map.setView(destinationCoordinates, 15);
 
+    // REMOVE OLD DESTINATION MARKER
     if (destinationMarker) {
       map.removeLayer(destinationMarker);
     }
 
+    // RESET POPUP SLIDESHOW
+    stopMapPopupSlideshow();
+    mapPopupPhotoIndex = 0;
+
+    // CREATE DESTINATION MARKER WITH PHOTO POPUP
     destinationMarker = L.marker(destinationCoordinates)
       .addTo(map)
-      .bindPopup("<b>" + currentDestination.name + "</b>");
+      .bindPopup(createDestinationPopup(), {
+        maxWidth: 270,
+        minWidth: 250,
+        closeButton: true,
+        autoPan: true,
+        className: "laagta-destination-popup",
+      });
+
+    // OPEN POPUP AUTOMATICALLY
+    destinationMarker.openPopup();
 
     status.textContent = "Destination location loaded successfully.";
 
@@ -715,7 +1175,6 @@ async function locateDestination() {
 
     status.textContent = error.message;
 
-    // Return null instead of rejecting an unhandled promise.
     return null;
   }
 }
@@ -762,9 +1221,15 @@ function getCurrentLocation() {
 
       // ADD USER MARKER
 
+      // ADD CURRENT LOCATION MARKER
       userMarker = L.marker(userCoordinates)
         .addTo(map)
-        .bindPopup("Your current location")
+        .bindPopup("Your current location", {
+          className: "current-location-popup",
+          closeButton: true,
+          autoPan: true,
+          maxWidth: 250,
+        })
         .openPopup();
 
       status.textContent = "Location found. Preparing route and weather...";

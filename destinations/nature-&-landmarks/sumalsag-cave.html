@@ -127,47 +127,34 @@
           <div class="section-heading">
             <div>
               <span class="section-kicker">FIND YOUR WAY</span>
-              <h2>Explore the location</h2>
+              <h2>Explore the Location</h2>
             </div>
-            <p>View the destination on the map and check your route.</p>
+
+            <p>Use the map to view the destination and find your location.</p>
           </div>
 
+          <!-- FULL-WIDTH MAP -->
           <div class="map-panel">
             <div id="map"></div>
-            <div class="map-actions">
-              <p id="locationStatus">Finding destination location...</p>
-              <div class="map-buttons">
-                <button id="showMyLocationBtn" type="button">
-                  ◎ Find my location
-                </button>
-                <button id="clearRouteBtn" type="button">Clear route</button>
-              </div>
-              <div id="routeInformation"></div>
-            </div>
           </div>
 
-          <div class="weather-panel" id="weatherPanel" hidden>
-            <div class="weather-heading">
-              <div>
-                <span class="section-kicker">WEATHER UPDATE</span>
-                <h2>Weather Along Your Route</h2>
-                <p>Check the weather before starting your adventure.</p>
-              </div>
-              <span class="weather-symbol">☀</span>
+          <!-- MAP BUTTONS BELOW -->
+          <div class="map-actions">
+            <div class="map-buttons">
+              <button id="showMyLocationBtn" type="button">
+                Find My Current Location
+              </button>
+
+              <button id="clearRouteBtn" type="button">Clear Route</button>
             </div>
-            <p id="weatherStatus" class="weather-status">
-              Weather information will appear after activating GPS.
+
+            <!-- LOCATION STATUS -->
+            <p id="locationStatus" role="status" aria-live="polite">
+              Finding destination location...
             </p>
-            <div id="weatherCards" class="weather-grid"></div>
-            <div class="weather-footer">
-              Weather forecast provided by
-              <a
-                href="https://open-meteo.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                >Open-Meteo</a
-              >
-            </div>
+
+            <!-- ROUTE INFORMATION -->
+            <div id="routeInformation"></div>
           </div>
         </section>
       </div>

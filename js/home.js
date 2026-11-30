@@ -33,11 +33,12 @@ const destinations = [
   },
   {
     name: "Kumaykay River Farm",
-    category: "adventure",
+    category: "nature",
+    local: true,
     description:
-      "An adventure destination known for outdoor activities and exciting attractions.",
+      "A relaxing farm-to-table riverside getaway featuring botanical gardens, cozy cabins, and peaceful nature trails.",
     image: "images/destinations/kumaykay-river-farm/1.webp",
-    link: "destinations/adventure/kumaykay-river-farm.html",
+    link: "destinations/kumaykay-river-farm.html",
   },
   {
     name: "Ogaong View Deck",
@@ -57,7 +58,7 @@ const destinations = [
   },
   {
     name: "Del Monte Pineapple Plantation and Monument",
-    category: "key places",
+    category: "nature",
     description:
       "Wide pineapple fields and a historic marker celebrating Bukidnon's agricultural roots.",
     image: "images/destinations/del-monte-pineapple-plantation/1.jpg",
@@ -65,7 +66,7 @@ const destinations = [
   },
   {
     name: "Bukidnon Provincial Hospital",
-    category: "key places",
+    category: "historical places",
     description:
       "A historical landmark associated with the area's healthcare facilities.",
     image: "images/destinations/bukidnon-provincial-hospital/1.jpg",
@@ -79,10 +80,9 @@ const destinations = [
     image: "images/destinations/church-of-our-lady-of-perpetual-help/1.png",
     link: "destinations/major-&-historical-places/church-of-our-lady-of-perpetual-help.html",
   },
-
   {
     name: "Del Monte Soccer Field",
-    category: "key places",
+    category: "historical places",
     description:
       "An expansive grassy pitch in Manolo Fortich known for lively games, fresh air, and sports events.",
     image: "images/destinations/del-monte-soccer-field/soccer.png",
@@ -90,7 +90,7 @@ const destinations = [
   },
   {
     name: "Manolo Fortich Municipal Hall",
-    category: "key places",
+    category: "historical places",
     description:
       "The central civic building of Manolo Fortich, representing local governance and town heritage.",
     image: "images/destinations/manolo-fortich-municipal-hall/municipal.png",
@@ -98,9 +98,10 @@ const destinations = [
   },
   {
     name: "Manolo Fortich Municipal Plaza",
-    category: "key places",
+    category: "historical places",
+    local: true,
     description:
-      "A breezy, open public park suited for evening strolls, relaxation, and town gatherings.",
+      "An inviting town square with open lawns, evening snacks, and everyday local life.",
     image: "images/destinations/manolo-municipal-plaza/plaza.png",
     link: "destinations/major-&-historical-places/manolo-fortich-municipal-plaza.html",
   },
@@ -114,31 +115,31 @@ const destinations = [
   },
   {
     name: "Philippine Eagle Landmark",
-    category: "landmarks",
+    category: "historical places",
     description:
       "An elevated viewpoint offering sweeping mountain scenery and cool highland breezes.",
     image: "images/destinations/eagle-landmark/eagle-landmark.png",
-    link: "destinations/nature-&-landmarks/eagle-landmark-guilang-guilang.html",
+    link: "destinations/major-&-historical-places/eagle-landmark-guilang-guilang.html",
   },
   {
     name: "General Douglas MacArthur Landmark",
-    category: "landmarks",
+    category: "historical places",
     description:
       "A historic marker set against scenic Bukidnon landscapes for sightseeing and heritage trips.",
     image: "images/destinations/macarthur-landmark/macarthur.png",
-    link: "destinations/nature-&-landmarks/macarthur-landmark.html",
+    link: "destinations/major-&-historical-places/macarthur-landmark.html",
   },
   {
     name: "Mangima Heroes Shrine",
-    category: "landmarks",
+    category: "historical places",
     description:
       "A tranquil memorial honoring local courage amid natural greenery.",
     image: "images/destinations/mangima-heroes-shrine/4.jpg",
-    link: "destinations/nature-&-landmarks/mangima-heroes-shrine.html",
+    link: "destinations/major-&-historical-places/mangima-heroes-shrine.html",
   },
   {
     name: "Manolo Fortich Bus Terminal",
-    category: "key places",
+    category: "historical places",
     description:
       "The main transport hub in Manolo Fortich connecting commuters and visitors across Bukidnon.",
     image: "images/destinations/manolo-terminal/terminal.png",
@@ -160,36 +161,21 @@ const destinations = [
     image: "images/destinations/sumalsag-cave/cave.png",
     link: "destinations/nature-&-landmarks/sumalsag-cave.html",
   },
-
-  // --- LOCAL ATTRACTIONS (shown ONLY when "Local attractions" is clicked) ---
-  {
-    name: "Kumaykay River Farm",
-    category: "local",
-    description:
-      "A relaxing farm-to-table riverside getaway featuring botanical gardens, cozy cabins, and peaceful nature trails.",
-    image: "images/destinations/kumaykay-river-farm/1.webp",
-    link: "destinations/kumaykay-river-farm.html",
-  },
-  {
-    name: "Manolo Fortich Municipal Plaza",
-    category: "local",
-    description:
-      "An inviting town square with open lawns, evening snacks, and everyday local life.",
-    image: "images/destinations/manolo-municipal-plaza/plaza.png",
-    link: "destinations/major-&-historical-places/manolo-fortich-municipal-plaza.html",
-  },
 ];
 
 const destinationList = document.getElementById("destinationList");
+
 let activeCategory = "all";
 
 function mapLabelToCategory(labelText) {
   const text = (labelText || "").trim().toLowerCase();
+
   if (text.includes("local")) return "local";
   if (text.includes("all")) return "all";
   if (text.includes("nature")) return "nature";
   if (text.includes("adventure")) return "adventure";
-  if (text.includes("histor")) return "historical places";
+  if (text.includes("history")) return "historical places";
+
   return null;
 }
 
@@ -204,11 +190,11 @@ function getFilteredDestinations(category = activeCategory, searchValue = "") {
     if (!matchesSearch) return false;
 
     if (category === "local") {
-      return destination.category === "local";
+      return destination.local === true;
     }
 
     if (category === "all") {
-      return destination.category !== "local";
+      return true;
     }
 
     if (category === "historical places") {
@@ -224,6 +210,7 @@ function getFilteredDestinations(category = activeCategory, searchValue = "") {
 
 function displayDestinations(list) {
   if (!destinationList) return;
+
   destinationList.innerHTML = "";
 
   if (list.length === 0) {
@@ -239,26 +226,31 @@ function displayDestinations(list) {
     image.src = destination.image;
     image.alt = destination.name;
     image.width = 250;
+    image.loading = "lazy";
 
     const dotIndex = destination.image.lastIndexOf(".");
     const basePath =
       dotIndex > -1 ? destination.image.slice(0, dotIndex) : destination.image;
+
     const candidates = [
       `${basePath}.jpg`,
       `${basePath}.png`,
       `${basePath}.avif`,
       `${basePath}.webp`,
     ];
+
     let fallbackIndex = 0;
 
     image.onerror = function () {
       while (fallbackIndex < candidates.length) {
         const nextSrc = candidates[fallbackIndex++];
+
         if (nextSrc !== image.getAttribute("src")) {
           image.src = nextSrc;
           return;
         }
       }
+
       image.onerror = null;
     };
 
@@ -284,12 +276,14 @@ function displayDestinations(list) {
 function applyFilters() {
   const searchInput = document.getElementById("searchInput");
   const searchValue = searchInput ? searchInput.value : "";
+
   displayDestinations(getFilteredDestinations(activeCategory, searchValue));
 }
 
 function updateActiveStates(category) {
   document.querySelectorAll(".side-link").forEach((link) => {
     const mapped = mapLabelToCategory(link.textContent);
+
     if (mapped) {
       link.classList.toggle("active", mapped === category);
     }
@@ -297,44 +291,67 @@ function updateActiveStates(category) {
 
   document.querySelectorAll(".filter-pill").forEach((pill) => {
     const mapped = mapLabelToCategory(pill.textContent);
+
     pill.classList.toggle("selected", mapped === category);
   });
 }
 
 function selectCategory(category) {
+  if (!category) return;
+
   activeCategory = category;
+
   updateActiveStates(category);
   applyFilters();
+
+  const destinationSection = document.getElementById("destinations");
+
+  if (destinationSection) {
+    destinationSection.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }
 }
 
+// SIDEBAR NAVIGATION
 document.querySelectorAll(".side-link").forEach((link) => {
   const mappedCategory = mapLabelToCategory(link.textContent);
+
   if (mappedCategory) {
-    link.addEventListener("click", () => {
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
       selectCategory(mappedCategory);
     });
   }
 });
 
+// CATEGORY FILTER BUTTONS
 document.querySelectorAll(".filter-pill").forEach((pill) => {
   const mappedCategory = mapLabelToCategory(pill.textContent);
+
   if (mappedCategory) {
-    pill.addEventListener("click", () => {
+    pill.addEventListener("click", (event) => {
+      event.preventDefault();
       selectCategory(mappedCategory);
     });
   }
 });
 
+// SEARCH BUTTON
 const searchButton = document.getElementById("searchButton");
-const searchInput = document.getElementById("searchInput");
 
 if (searchButton) {
   searchButton.addEventListener("click", applyFilters);
 }
 
+// SEARCH INPUT
+const searchInput = document.getElementById("searchInput");
+
 if (searchInput) {
-  searchInput.addEventListener("keyup", applyFilters);
+  searchInput.addEventListener("input", applyFilters);
 }
 
+// INITIAL DISPLAY
 updateActiveStates(activeCategory);
 applyFilters();

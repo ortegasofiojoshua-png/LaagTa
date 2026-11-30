@@ -34,7 +34,6 @@ const destinations = [
   {
     name: "Kumaykay River Farm",
     category: "nature",
-    local: true,
     description:
       "A relaxing farm-to-table riverside getaway featuring botanical gardens, cozy cabins, and peaceful nature trails.",
     image: "images/destinations/kumaykay-river-farm/1.webp",

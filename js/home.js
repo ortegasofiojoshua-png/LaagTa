@@ -38,7 +38,7 @@ const destinations = [
     description:
       "A relaxing farm-to-table riverside getaway featuring botanical gardens, cozy cabins, and peaceful nature trails.",
     image: "images/destinations/kumaykay-river-farm/1.webp",
-    link: "destinations/kumaykay-river-farm.html",
+    link: "destinations/adventure/kumaykay-river-farm.html",
   },
   {
     name: "Ogaong View Deck",
@@ -119,7 +119,7 @@ const destinations = [
     description:
       "An elevated viewpoint offering sweeping mountain scenery and cool highland breezes.",
     image: "images/destinations/eagle-landmark/eagle-landmark.png",
-    link: "destinations/major-&-historical-places/eagle-landmark-guilang-guilang.html",
+    link: "destinations/nature-&-landmarks/eagle-landmark-guilang-guilang.html",
   },
   {
     name: "General Douglas MacArthur Landmark",
@@ -127,7 +127,7 @@ const destinations = [
     description:
       "A historic marker set against scenic Bukidnon landscapes for sightseeing and heritage trips.",
     image: "images/destinations/macarthur-landmark/macarthur.png",
-    link: "destinations/major-&-historical-places/macarthur-landmark.html",
+    link: "destinations/nature-&-landmarks/macarthur-landmark.html",
   },
   {
     name: "Mangima Heroes Shrine",
@@ -135,7 +135,7 @@ const destinations = [
     description:
       "A tranquil memorial honoring local courage amid natural greenery.",
     image: "images/destinations/mangima-heroes-shrine/4.jpg",
-    link: "destinations/major-&-historical-places/mangima-heroes-shrine.html",
+    link: "destinations/nature-&-landmarks/mangima-heroes-shrine.html",
   },
   {
     name: "Manolo Fortich Bus Terminal",

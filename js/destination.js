@@ -94,7 +94,7 @@ const destinationData = {
 
     coordinates: [8.3842306, 124.8389835],
 
-    photos: ["1.jpg", "2.jpg", "3.jpg"],
+    photos: ["1.jpg", "2.JPG", "3.JPG"],
   },
 
   "del-monte-pineapple-plantation": {
@@ -142,7 +142,12 @@ const destinationData = {
 
     folder: "manolo-fortich-municipal-hall",
 
-    photos: ["municipal.png"],
+    photos: [
+      "municipal.png",
+      "municipal1.png",
+      "municipal2.png",
+      "municipal3.png",
+    ],
   },
 
   "view-deck-maluko": {
@@ -204,6 +209,8 @@ const destinationData = {
 
     folder: "macarthur-landmark",
 
+    coordinates: [8.39375, 124.84953],
+
     photos: [
       "macarthur.png",
       "macarthur1.png",
@@ -225,7 +232,7 @@ const destinationData = {
 
     folder: "mangima-heroes-shrine",
 
-    photos: ["mangima1.png", "mangima2.png", "mangima3.png", "4.jpg", "5.jpg"],
+    photos: ["mangima1.png", "mangima2.png", "4.jpg", "5.jpg"],
   },
 
   "eagle-landmark-guilang-guilang": {

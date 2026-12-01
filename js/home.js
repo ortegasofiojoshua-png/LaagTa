@@ -1,3 +1,7 @@
+/* =========================================================
+   1. DESTINATION DATA
+========================================================= */
+
 const destinations = [
   {
     name: "Dahilayan Adventure Park",
@@ -163,9 +167,19 @@ const destinations = [
   },
 ];
 
+/* =========================================================
+   2. GLOBAL VARIABLES
+========================================================= */
+
+// HTML element where destination cards will be displayed
 const destinationList = document.getElementById("destinationList");
 
+// Default category when the homepage first loads
 let activeCategory = "all";
+
+/* =========================================================
+   3. CATEGORY LABEL MAPPING
+========================================================= */
 
 function mapLabelToCategory(labelText) {
   const text = (labelText || "").trim().toLowerCase();
@@ -179,24 +193,32 @@ function mapLabelToCategory(labelText) {
   return null;
 }
 
+/* =========================================================
+   4. DESTINATION FILTERING
+========================================================= */
+
 function getFilteredDestinations(category = activeCategory, searchValue = "") {
   const query = searchValue.trim().toLowerCase();
 
   return destinations.filter((destination) => {
+    // Check whether the destination matches the search
     const matchesSearch =
       destination.name.toLowerCase().includes(query) ||
       destination.description.toLowerCase().includes(query);
 
     if (!matchesSearch) return false;
 
+    // Show only destinations marked as local
     if (category === "local") {
       return destination.local === true;
     }
 
+    // Show every destination
     if (category === "all") {
       return true;
     }
 
+    // Show historical places and landmarks
     if (category === "historical places") {
       return (
         destination.category === "historical places" ||
@@ -204,31 +226,51 @@ function getFilteredDestinations(category = activeCategory, searchValue = "") {
       );
     }
 
+    // Match the selected category
     return destination.category === category;
   });
 }
 
+/* =========================================================
+   5. DISPLAY DESTINATION CARDS
+========================================================= */
+
 function displayDestinations(list) {
+  // Stop if the destination container does not exist
   if (!destinationList) return;
 
+  // Clear previously displayed destination cards
   destinationList.innerHTML = "";
 
+  // Display a message when no destinations match
   if (list.length === 0) {
     destinationList.textContent = "No destinations found.";
     return;
   }
 
+  // Generate a card for every matching destination
   list.forEach((destination) => {
+    // Create the destination card container
     const card = document.createElement("div");
     card.className = "destination-card";
 
+    /* -----------------------------------------
+       5.1 DESTINATION IMAGE
+    ----------------------------------------- */
+
     const image = document.createElement("img");
+
     image.src = destination.image;
     image.alt = destination.name;
     image.width = 250;
     image.loading = "lazy";
 
+    /* -----------------------------------------
+       5.2 IMAGE FALLBACK SYSTEM
+    ----------------------------------------- */
+
     const dotIndex = destination.image.lastIndexOf(".");
+
     const basePath =
       dotIndex > -1 ? destination.image.slice(0, dotIndex) : destination.image;
 
@@ -242,6 +284,7 @@ function displayDestinations(list) {
     let fallbackIndex = 0;
 
     image.onerror = function () {
+      // Try the next available image extension
       while (fallbackIndex < candidates.length) {
         const nextSrc = candidates[fallbackIndex++];
 
@@ -251,18 +294,36 @@ function displayDestinations(list) {
         }
       }
 
+      // Stop trying when all image formats fail
       image.onerror = null;
     };
+
+    /* -----------------------------------------
+       5.3 DESTINATION NAME
+    ----------------------------------------- */
 
     const title = document.createElement("h3");
     title.textContent = destination.name;
 
+    /* -----------------------------------------
+       5.4 DESTINATION DESCRIPTION
+    ----------------------------------------- */
+
     const description = document.createElement("p");
     description.textContent = destination.description;
 
+    /* -----------------------------------------
+       5.5 DESTINATION PAGE LINK
+    ----------------------------------------- */
+
     const link = document.createElement("a");
+
     link.href = destination.link;
     link.textContent = "View Details";
+
+    /* -----------------------------------------
+       5.6 ASSEMBLE DESTINATION CARD
+    ----------------------------------------- */
 
     card.appendChild(image);
     card.appendChild(title);
@@ -273,14 +334,27 @@ function displayDestinations(list) {
   });
 }
 
+/* =========================================================
+   6. APPLY FILTERS AND SEARCH
+========================================================= */
+
 function applyFilters() {
+  // Get the search input element
   const searchInput = document.getElementById("searchInput");
+
+  // Get the user's search text
   const searchValue = searchInput ? searchInput.value : "";
 
+  // Filter and display the matching destinations
   displayDestinations(getFilteredDestinations(activeCategory, searchValue));
 }
 
+/* =========================================================
+   7. UPDATE ACTIVE CATEGORY STYLES
+========================================================= */
+
 function updateActiveStates(category) {
+  // Update sidebar navigation active states
   document.querySelectorAll(".side-link").forEach((link) => {
     const mapped = mapLabelToCategory(link.textContent);
 
@@ -289,6 +363,7 @@ function updateActiveStates(category) {
     }
   });
 
+  // Update category filter button selected states
   document.querySelectorAll(".filter-pill").forEach((pill) => {
     const mapped = mapLabelToCategory(pill.textContent);
 
@@ -296,14 +371,24 @@ function updateActiveStates(category) {
   });
 }
 
+/* =========================================================
+   8. SELECT DESTINATION CATEGORY
+========================================================= */
+
 function selectCategory(category) {
+  // Stop if the category is invalid
   if (!category) return;
 
+  // Update the currently selected category
   activeCategory = category;
 
+  // Update navigation and filter button appearance
   updateActiveStates(category);
+
+  // Refresh the displayed destination cards
   applyFilters();
 
+  // Smoothly scroll to the destination section
   const destinationSection = document.getElementById("destinations");
 
   if (destinationSection) {
@@ -314,44 +399,69 @@ function selectCategory(category) {
   }
 }
 
-// SIDEBAR NAVIGATION
+/* =========================================================
+   9. SIDEBAR NAVIGATION EVENTS
+========================================================= */
+
 document.querySelectorAll(".side-link").forEach((link) => {
+  // Identify the category represented by the sidebar link
   const mappedCategory = mapLabelToCategory(link.textContent);
 
   if (mappedCategory) {
+    // Listen for sidebar link clicks
     link.addEventListener("click", (event) => {
+      // Prevent the default anchor navigation
       event.preventDefault();
+
+      // Apply the selected category
       selectCategory(mappedCategory);
     });
   }
 });
 
-// CATEGORY FILTER BUTTONS
+/* =========================================================
+   10. CATEGORY FILTER BUTTON EVENTS
+========================================================= */
+
 document.querySelectorAll(".filter-pill").forEach((pill) => {
+  // Identify the category represented by the filter button
   const mappedCategory = mapLabelToCategory(pill.textContent);
 
   if (mappedCategory) {
+    // Listen for category button clicks
     pill.addEventListener("click", (event) => {
+      // Prevent default anchor behavior
       event.preventDefault();
+
+      // Apply the selected category
       selectCategory(mappedCategory);
     });
   }
 });
 
-// SEARCH BUTTON
+/* =========================================================
+   11. SEARCH BUTTON EVENT
+========================================================= */
+
 const searchButton = document.getElementById("searchButton");
 
 if (searchButton) {
   searchButton.addEventListener("click", applyFilters);
 }
 
-// SEARCH INPUT
+/* =========================================================
+   12. SEARCH INPUT EVENT
+========================================================= */
+
 const searchInput = document.getElementById("searchInput");
 
 if (searchInput) {
   searchInput.addEventListener("input", applyFilters);
 }
 
-// INITIAL DISPLAY
+/* =========================================================
+   13. INITIALIZE HOMEPAGE
+========================================================= */
+
 updateActiveStates(activeCategory);
 applyFilters();

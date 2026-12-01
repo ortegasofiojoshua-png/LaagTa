@@ -452,9 +452,7 @@ function displayDestination() {
 // ==========================================
 
 function getImageRootPrefix() {
-  return window.location.pathname.includes("nature-&-landmarks")
-    ? "../../../"
-    : "../../";
+  return "../../";
 }
 
 function showPhoto() {
